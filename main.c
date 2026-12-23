@@ -42,24 +42,45 @@ cursor_t read_file(char (*point_buffer)[1024],FILE* fp,int *backspace){
 
 }
 
-
-void input_buff(char (*point_buffer)[1024] ,int *backspace,cursor_t m){ // done 
-  int ch;
-  //rewind(fp);
-  while((ch=read_key())!=EOF && ch!=VIM_KEY_ESC){
-    *(point_buffer[m.x]+m.y) = ch;
-    if (ch == '\n'){
-      m.x++;
-      backspace[m.idx++]=m.y;
-      m.y = 0;
-    } else {
-      m.y++;
-    }
-    updateFooterOfTerminal(&m.y,&m.x);
-    printf("%c",ch);
+void read_buf(cursor_t *cursor_cord,int len_line,char (*point_buffer)[1024],int *backspace,int ch){
+  move_cursor(cursor_cord->x+1,cursor_cord->y+1);
+  printf("\033[K");
+  for(int i=cursor_cord->y;i<=len_line;i++){
+    putchar(point_buffer[cursor_cord->x][i]);
   }
-  backspace[m.idx]=m.y;
-  *(point_buffer[m.x]+m.y) = ch;
+  cursor_cord->y++;
+  updateFooterOfTerminal(&cursor_cord->y, &cursor_cord->x);
+  move_cursor(cursor_cord->x+1,cursor_cord->y+1);
+}
+
+
+
+
+
+void input_buff(char (*point_buffer)[1024] ,int *backspace,cursor_t *m){ // done 
+  int ch;
+   //rewind(fp);
+  while((ch=read_key())!=EOF && ch!=VIM_KEY_ESC){
+    int line_len=(int)strlen(point_buffer[m->x]);
+    if(m->y<=line_len && line_len+1<1024){
+      int tail_len=line_len-m->y+1;
+      memmove(point_buffer[m->x]+m->y+1,point_buffer[m->x]+m->y,tail_len);
+      *(point_buffer[m->x]+m->y) = ch;
+      read_buf(m,line_len,point_buffer,backspace,ch);
+    }
+//     if (ch == '\n'){
+//       m.x++;
+//       backspace[m.idx++]=m.y;
+//       m.y = 0;
+//     } else {
+//      m.y++;
+//     }
+//     updateFooterOfTerminal(&m.y,&m.x);
+//     printf("%c",ch);
+//   }
+//   backspace[m.idx]=m.y;
+//   *(point_buffer[m.x]+m.y) = ch;
+}
 }
 
 
@@ -96,7 +117,7 @@ int main(int argc,char *argv[]){
     key=read_key();
     if(key==97){
       insert_mode(&after_read.x,&after_read.y);
-     //input_buff(point_buffer,backspace,&after_read);
+      input_buff(point_buffer,backspace,&after_read);
       normal_mode(&after_read.x,&after_read.y);
     }
     else if(key==104 || key==106 || key==107 || key==108){
