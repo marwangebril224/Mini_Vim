@@ -91,14 +91,14 @@ void cusorMovementOnNormalMode(int key,char s[][1024] , int *row, int *col, int 
 }
 
 void insert_mode(int *row,int *col){
-      move_cursor(31, 1);
-      printf("\033[2K");
-      printf("Mode [insert]");
+    move_cursor(28, 1);
+    printf("\033[2K");
+    printf("Mode [insert]");
     printf("\033[%d;%dH", (*row)+1, *col+1);
 }
 
 void normal_mode(int *row,int *col){
-    move_cursor(31, 1);
+    move_cursor(28, 1);
     printf("\033[2K");
     printf("Mode [normal]");
 printf("\033[%d;%dH", (*row)+1, *col+1);
