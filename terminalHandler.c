@@ -106,11 +106,18 @@ printf("\033[%d;%dH", (*row)+1, *col+1);
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
+=======
+>>>>>>> 1defe54e054b086365c8df64bf58a5d5007cbc28
 void terminal(int cursorRow){
     for(int i = cursorRow + 1; i <= 27; i++){
         printf("~\n");
     }
+<<<<<<< HEAD
+}
+>>>>>>> 1defe54e054b086365c8df64bf58a5d5007cbc28
+=======
 }
 >>>>>>> 1defe54e054b086365c8df64bf58a5d5007cbc28
