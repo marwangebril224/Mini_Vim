@@ -56,7 +56,7 @@ void updateFooterOfTerminal(int *col, int *row){
 /*maxRow means maxRow on the screen*/
 /*row: rows of the terminal, col: col of the line*/
 /*maxRow of the screen*/
-void cusorMovementOnNormalMode(int key,char s[][1024] , int *row, int *col, int maxRow){
+void cusorMovementOnNormalMode(int key,char **s , int *row, int *col, int maxRow){
     size_t maxCol;
     if(key == 'h'){
         if(*col >= 1){
@@ -104,3 +104,8 @@ void normal_mode(int *row,int *col){
 printf("\033[%d;%dH", (*row)+1, *col+1);
 }
 
+void terminal(int cursorRow){
+    for(int i = cursorRow + 1; i <= 27; i++){
+        printf("~\n");
+    }
+}

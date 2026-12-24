@@ -14,8 +14,7 @@ void cursor_moving(cursor_t *cursor_cord, int *backspace){
   else{move_cursor(cursor_cord->x+1, cursor_cord->y+1);}
 }
 
-
-cursor_t read_file(char (*point_buffer)[1024],FILE* fp,int *backspace){
+cursor_t read_file(char **point_buffer,FILE* fp,int *backspace){
     int ch;
     cursor_t row_col;
     row_col.x=0;
@@ -42,7 +41,8 @@ cursor_t read_file(char (*point_buffer)[1024],FILE* fp,int *backspace){
 
 }
 
-void read_buf(cursor_t *cursor_cord,int len_line,char (*point_buffer)[1024],int *backspace,int ch){
+
+void read_buf(cursor_t *cursor_cord,int len_line,char **point_buffer,int *backspace,int ch){
   move_cursor(cursor_cord->x+1,cursor_cord->y+1);
   printf("\033[K");
   for(int i=cursor_cord->y;i<=len_line;i++){
@@ -57,7 +57,7 @@ void read_buf(cursor_t *cursor_cord,int len_line,char (*point_buffer)[1024],int 
 
 
 
-void input_buff(char (*point_buffer)[1024] ,int *backspace,cursor_t *m){ // done 
+void input_buff(char **point_buffer ,int *backspace,cursor_t *m){ // done 
   int ch;
    //rewind(fp);
   while((ch=read_key())!=EOF && ch!=VIM_KEY_ESC){
@@ -83,12 +83,34 @@ void input_buff(char (*point_buffer)[1024] ,int *backspace,cursor_t *m){ // done
 }
 }
 
+int bufferRowIcrement(char ***point_buffer, int *numberRow){/*row */
+  int old_rows = *numberRow;
+  char **tmp = realloc(*point_buffer, (*numberRow) * 2 * sizeof(*tmp)); /*size of pointers*/
+  if(tmp == NULL){
+    return 0;
+  }
+  *point_buffer = tmp;
+  for(int i = old_rows; i < (*numberRow) * 2; i++){
+    (*point_buffer)[i] = malloc(1024 * sizeof(char));
+    if((*point_buffer)[i] == NULL){
+      for(int j = old_rows; j < i; j++){
+        free((*point_buffer)[j]);
+        (*point_buffer)[j] = NULL;
+      }
+      return 0;
+    }
+  }
 
+  (*numberRow) *= 2;
 
+  return 1;
+}
 
-
-
-
+void save(FILE *fp, char **point_buffer, int numberRow){
+  for(int i = 0; i < numberRow; i++){
+    fprintf(fp, "%s", point_buffer[i]);
+  }
+}
 
 
 int main(int argc,char *argv[]){
@@ -102,7 +124,11 @@ int main(int argc,char *argv[]){
   //backspace store the last column reach before press entre n
   int backspace[100] = {0};
 
-  char point_buffer[32][1024]={0};
+  int numberRows = 32;
+  char **point_buffer = malloc(32 * sizeof(*point_buffer));
+  for(int i = 0; i < 32; i++){
+    point_buffer[i] = malloc(1024 * sizeof(char)); /*size of a character*/
+  }
 
   int idx=0;
   
@@ -123,10 +149,18 @@ int main(int argc,char *argv[]){
     else if(key==104 || key==106 || key==107 || key==108){
       cusorMovementOnNormalMode(key,point_buffer,&after_read.x,&after_read.y,31);
     }
-  }
-  fflush(stdout);
-  //move_cursor(after_read.x,after_read.y);
 
+    if(key == '*'){
+      break;
+    } 
+  }
+  save(fp, point_buffer, numberRows);
+  fclose(fp);
+  for(int i = 0; i < numberRows; i++){
+    free(point_buffer[i]);
+  }
+  free(point_buffer);
+  clear_screen();
+  move_cursor(1, 1);
+  fflush(stdout);
 }
-  
- 
