@@ -1,9 +1,6 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "vim_io.h"
 
-void printFile();
+
+void setTerminal();
 void counter(int rows , int col);
 void updateFooterOfTerminal(int *col, int *row);
 void cusorMovementOnNormalMode(int key,char s[][1024] , int *row, int *col, int maxRow);

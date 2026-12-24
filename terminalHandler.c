@@ -1,4 +1,5 @@
-#include "terminalHandler.h"
+#include "main.h"
+
 
 /*All work will be assumed to use 2d array!*/
 
@@ -22,7 +23,7 @@ void redrawLine(char s[][1024],int *row){
 
 /*Print charcters on the terminal*/
 /*rows here mean rows of 2D array*/
-void printFile(){
+void setTerminal(){
     /*set to fixed size*/
     printf("\033[8;32;120t");
     fflush(stdout);
@@ -103,4 +104,5 @@ void normal_mode(int *row,int *col){
     printf("Mode [normal]");
 printf("\033[%d;%dH", (*row)+1, *col+1);
 }
+
 
